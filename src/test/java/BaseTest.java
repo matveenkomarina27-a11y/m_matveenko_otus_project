@@ -1,9 +1,16 @@
+import io.qameta.allure.Allure;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.junit.jupiter.api.extension.ExtensionContext;
+import org.junit.jupiter.api.extension.TestWatcher;
+import org.openqa.selenium.OutputType;
+import org.openqa.selenium.TakesScreenshot;
 import org.openqa.selenium.WebDriver;
 
 /**
- * Базовый класс тестов: подготовка WebDriver и общие настройки.
+ * Базовый класс UI-тестов: подготовка WebDriver и общие настройки.
+ * При падении теста в Allure-отчёт автоматически прикладывается скриншот.
  *
  * <p>Управляющие свойства запуска:
  * {@code -Dbase.url} — адрес стенда;
@@ -12,6 +19,7 @@ import org.openqa.selenium.WebDriver;
  * {@code -Dheadless} — headless-режим;
  * {@code -Dremote.url} — запуск на Selenium Grid.</p>
  */
+@ExtendWith(BaseTest.ScreenshotOnFailure.class)
 public abstract class BaseTest {
 
     protected static final String BASE_URL = System.getProperty("base.url",
@@ -41,5 +49,26 @@ public abstract class BaseTest {
      */
     protected static String unique(String prefix) {
         return prefix + System.currentTimeMillis();
+    }
+
+    /**
+     * Прикладывает скриншот страницы к Allure-отчёту при падении UI-теста.
+     */
+    static class ScreenshotOnFailure implements TestWatcher {
+
+        @Override
+        public void testFailed(ExtensionContext context, Throwable cause) {
+            Object instance = context.getRequiredTestInstance();
+            if (instance instanceof BaseTest baseTest && baseTest.driver != null) {
+                try {
+                    byte[] png = ((TakesScreenshot) baseTest.driver)
+                            .getScreenshotAs(OutputType.BYTES);
+                    Allure.getLifecycle().addAttachment(
+                            "Скриншот в момент падения", "image/png", "png", png);
+                } catch (Exception ignored) {
+                    // скриншот не критичен: не мешаем основной ошибке теста
+                }
+            }
+        }
     }
 }
