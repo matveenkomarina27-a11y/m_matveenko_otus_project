@@ -86,13 +86,27 @@ mvn allure:serve     # или открыть в браузере сразу (л�
 В отчёте: дерево Epic → Feature → Story, шаги тестов, вложения —
 скриншот страницы при падении любого UI-теста.
 
-## Результаты прогонов (2026-12-06)
+## Результаты прогонов (2026-12-13)
 
 | Режим | Команда | Результат |
 |---|---|---|
 | Chrome headless + API | `mvn test` | 16/16 ✅ |
 | Firefox headless | `mvn test -Dbrowser=firefox` | UI 5/5 ✅ |
 | Selenium Grid (standalone) | `mvn test -Dremote.url=http://localhost:4444/wd/hub` | UI 5/5 ✅ |
+
+## Скриншоты Allure-отчёта
+
+**Overview** — итог прогона (16 тестов, 100%):
+
+![Allure Overview](docs/screenshots/allure-overview.png)
+
+**Behaviors** — дерево Epic → Feature → Story:
+
+![Allure Behaviors](docs/screenshots/allure-behaviors.png)
+
+**Suites** — все тестовые классы UI и API:
+
+![Allure Suites](docs/screenshots/allure-suites.png)
 
 ## Найденные при исследовании проблемы приложения
 
